@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import pygame
+import math
 from .settings import *
 
 class AnimatedSprite(pygame.sprite.Sprite):
@@ -76,9 +77,9 @@ class Key(AnimatedSprite):
         self.update_animation()
         
         self.float_offset = (self.float_offset + self.float_speed) % (2 * 3.14159)
-        float_y = int(5 * pygame.sin(self.float_offset))
+        float_y = int(5 * math.sin(self.float_offset))
         
-        scaled_size = int(KEY_SIZE * (0.95 + 0.05 * pygame.sin(self.float_offset * 2)))
+        scaled_size = int(KEY_SIZE * (0.95 + 0.05 * math.sin(self.float_offset * 2)))
         if scaled_size != KEY_SIZE and scaled_size > 10:
             self.image = pygame.transform.scale(self.original_image, (scaled_size, scaled_size))
         else:
@@ -157,7 +158,7 @@ class GravitySwitch(AnimatedSprite):
         if not self.triggered:
             self.update_animation()
             
-            scale_factor = 1.0 + 0.05 * pygame.sin(self.animation_timer * 0.2)
+            scale_factor = 1.0 + 0.05 * math.sin(self.animation_timer * 0.2)
             if scale_factor != 1.0:
                 new_size = (int(40 * scale_factor), int(40 * scale_factor))
                 self.image = pygame.transform.scale(self.original_image, new_size)
@@ -203,9 +204,9 @@ class Coin(AnimatedSprite):
         self.update_animation()
         
         self.float_offset = (self.float_offset + 0.08) % (2 * 3.14159)
-        float_y = int(3 * pygame.sin(self.float_offset))
+        float_y = int(3 * math.sin(self.float_offset))
         
-        scale_width = int(COIN_SIZE * (0.6 + 0.4 * abs(pygame.cos(self.animation_frame * 1.57))))
+        scale_width = int(COIN_SIZE * (0.6 + 0.4 * abs(math.cos(self.animation_frame * 1.57))))
         
         if scale_width < 5:
             scale_width = 5
@@ -321,11 +322,11 @@ class Portal(AnimatedSprite):
         
         self.rotation_angle = (self.rotation_angle + 5) % 360
         
-        alpha = int(255 * (0.8 + 0.2 * pygame.sin(self.animation_frame * 0.5)))
+        alpha = int(255 * (0.8 + 0.2 * math.sin(self.animation_frame * 0.5)))
         temp_image = self.original_image.copy()
         temp_image.set_alpha(alpha)
         
-        scale_factor = 1.0 + 0.05 * pygame.sin(self.animation_timer * 0.1)
+        scale_factor = 1.0 + 0.05 * math.sin(self.animation_timer * 0.1)
         if scale_factor != 1.0:
             new_width = int(PORTAL_WIDTH * scale_factor)
             new_height = int(PORTAL_HEIGHT * scale_factor)
@@ -364,5 +365,5 @@ class Checkpoint(AnimatedSprite):
         self.update_animation()
         
         if self.activated:
-            wave_offset = 5 * pygame.sin(self.animation_timer * 0.2)
+            wave_offset = 5 * math.sin(self.animation_timer * 0.2)
             self.rect.y = self.rect.y

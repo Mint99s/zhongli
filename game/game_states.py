@@ -3,6 +3,7 @@
 
 import pygame
 import random
+import math
 from .settings import *
 from .player import Player
 from .level import Level
@@ -373,7 +374,7 @@ class VictoryState(GameState):
         ]
         
         for pos in star_positions:
-            star_size = 30 + 10 * pygame.sin(self.animation_timer * 0.1 + pos[0])
+            star_size = 30 + 10 * math.sin(self.animation_timer * 0.1 + pos[0])
             pygame.draw.polygon(self.screen, GOLD, [
                 (pos[0], pos[1] - star_size),
                 (pos[0] + star_size // 3, pos[1] - star_size // 3),
