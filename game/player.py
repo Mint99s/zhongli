@@ -13,6 +13,7 @@ class Player(pygame.sprite.Sprite):
             self.image = pygame.image.load(ASSETS_DIR + "player.png").convert_alpha()
         except:
             pass
+        self.original_image = self.image.copy()
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
@@ -23,16 +24,33 @@ class Player(pygame.sprite.Sprite):
         self.gravity_direction = GRAVITY_NORMAL
         self.on_ground = False
         self.has_key = False
+        self.coins = 0
+        self.gems = 0
         
         self.facing_right = True
+        self.animation_frame = 0
+        self.animation_timer = 0
+        self.invincible = False
+        self.invincible_timer = 0
 
-    def update(self, platforms, spikes, keys, doors, gravity_switches):
+    def update(self, platforms, spikes, keys, doors, gravity_switches, coins=None, springs=None, portals=None):
         self.velocity_y += GRAVITY * self.gravity_direction
         
         if self.velocity_y > 15:
             self.velocity_y = 15
         elif self.velocity_y < -15:
             self.velocity_y = -15
+        
+        self.animation_timer += 1
+        if self.animation_timer >= 10:
+            self.animation_timer = 0
+            self.animation_frame = (self.animation_frame + 1) % 4
+        
+        if self.invincible:
+            self.invincible_timer -= 1
+            if self.invincible_timer <= 0:
+                self.invincible = False
+                self.image.set_alpha(255)
         
         self.rect.x += self.velocity_x
         self.check_horizontal_collisions(platforms)
@@ -44,6 +62,15 @@ class Player(pygame.sprite.Sprite):
         self.check_key_collision(keys)
         self.check_door_collision(doors)
         self.check_gravity_switch_collision(gravity_switches)
+        
+        if coins is not None:
+            self.check_coin_collision(coins)
+        
+        if springs is not None:
+            self.check_spring_collision(springs)
+        
+        if portals is not None:
+            self.check_portal_collision(portals)
         
         self.check_boundaries()
 
@@ -78,6 +105,9 @@ class Player(pygame.sprite.Sprite):
                         self.velocity_y = 0
 
     def check_spike_collision(self, spikes):
+        if self.invincible:
+            return None
+            
         for spike in spikes:
             if self.rect.colliderect(spike.rect):
                 self.kill()
@@ -112,6 +142,39 @@ class Player(pygame.sprite.Sprite):
                 return "gravity_switched"
         return None
 
+    def check_coin_collision(self, coins):
+        for coin in coins:
+            if not coin.collected and self.rect.colliderect(coin.rect):
+                coin.collected = True
+                if coin.is_gem:
+                    self.gems += 1
+                else:
+                    self.coins += 1
+                return "coin_collected"
+        return None
+
+    def check_spring_collision(self, springs):
+        for spring in springs:
+            if self.rect.colliderect(spring.rect):
+                if spring.inverted:
+                    if self.gravity_direction == GRAVITY_INVERTED and self.velocity_y < 0:
+                        self.velocity_y = spring.bounce_force
+                        spring.compress()
+                        return "spring_bounce"
+                else:
+                    if self.gravity_direction == GRAVITY_NORMAL and self.velocity_y > 0:
+                        self.velocity_y = -spring.bounce_force
+                        spring.compress()
+                        return "spring_bounce"
+        return None
+
+    def check_portal_collision(self, portals):
+        for portal in portals:
+            if self.rect.colliderect(portal.rect):
+                if portal.teleport_player(self):
+                    return "teleported"
+        return None
+
     def check_boundaries(self):
         if self.rect.x < 0:
             self.rect.x = 0
@@ -143,3 +206,12 @@ class Player(pygame.sprite.Sprite):
     def toggle_gravity(self):
         self.gravity_direction *= -1
         self.velocity_y = 0
+        
+        if self.gravity_direction == GRAVITY_INVERTED:
+            self.image = pygame.transform.flip(self.original_image, False, True)
+        else:
+            self.image = self.original_image.copy()
+
+    def make_invincible(self, duration=120):
+        self.invincible = True
+        self.invincible_timer = duration
